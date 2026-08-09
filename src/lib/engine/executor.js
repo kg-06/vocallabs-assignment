@@ -2,6 +2,17 @@ import { dbStore } from '../db/store';
 import { executeLLMCall } from './llm';
 
 /**
+ * Safely clone plain object without circular references
+ */
+function safeClone(obj) {
+  try {
+    return JSON.parse(JSON.stringify(obj));
+  } catch (e) {
+    return { raw: String(obj) };
+  }
+}
+
+/**
  * Execute Workflow Steps Sequentially starting from current_step_index
  */
 export async function executeWorkflowSteps(runId) {
@@ -25,8 +36,8 @@ export async function executeWorkflowSteps(runId) {
   const existingStepRuns = dbStore.getStepRuns(runId);
   existingStepRuns.forEach(sr => {
     if (sr.output) {
-      previousOutputs[sr.type] = sr.output;
-      previousOutputs[`step_${sr.step_order}`] = sr.output;
+      previousOutputs[sr.type] = safeClone(sr.output);
+      previousOutputs[`step_${sr.step_order}`] = safeClone(sr.output);
     }
   });
 
@@ -58,7 +69,7 @@ export async function executeWorkflowSteps(runId) {
       if (step.type === 'llm_call') {
         const prompt = step.config.prompt || 'Summarize AI workflow automation state';
         const llmRes = await executeLLMCall(prompt, step.config, 3);
-        output = llmRes;
+        output = safeClone(llmRes);
         attempts = llmRes.attempt_count;
       } 
       else if (step.type === 'http_request') {
@@ -75,10 +86,10 @@ export async function executeWorkflowSteps(runId) {
             const res = await fetch(url, {
               method,
               headers: step.config.headers || { 'Content-Type': 'application/json' },
-              body: method !== 'GET' ? JSON.stringify(step.config.body || { ping: 'pong', prev: previousOutputs }) : undefined
+              body: method !== 'GET' ? JSON.stringify(step.config.body || { ping: 'pong', prev: safeClone(previousOutputs) }) : undefined
             });
             const data = await res.json().catch(() => ({ statusText: res.statusText }));
-            output = { statusCode: res.status, ok: res.ok, data };
+            output = { statusCode: res.status, ok: res.ok, data: safeClone(data) };
             fetchSuccess = true;
             break;
           } catch (err) {
@@ -107,16 +118,20 @@ export async function executeWorkflowSteps(runId) {
         };
       } 
       else if (step.type === 'db_write') {
+        // Create an isolated static snapshot to prevent circular object references
+        const previousSnapshot = safeClone(previousOutputs);
+
         const record = dbStore.addStepDataRecord(runId, step.id, {
           saved_at: new Date().toISOString(),
           workflow_id: workflow.id,
-          previous_step_results: previousOutputs
+          previous_step_results: previousSnapshot
         });
+
         output = {
           db_write_success: true,
           table: step.config.table_name || 'step_data_records',
           record_id: record.id,
-          saved_payload: record.payload
+          saved_payload_summary: `Saved record #${record.id} into database table '${step.config.table_name || 'step_data_records'}'`
         };
       } 
       else if (step.type === 'notify') {
@@ -142,13 +157,14 @@ export async function executeWorkflowSteps(runId) {
         return; // Halt sequential loop here!
       }
 
-      // Record successful step run completion
-      previousOutputs[step.type] = output;
-      previousOutputs[`step_${step.step_order}`] = output;
+      // Record successful step run completion using safeClone
+      const outputSnapshot = safeClone(output);
+      previousOutputs[step.type] = outputSnapshot;
+      previousOutputs[`step_${step.step_order}`] = outputSnapshot;
 
       dbStore.updateStepRun(sr.id, {
         status: 'completed',
-        output,
+        output: outputSnapshot,
         attempt_count: attempts,
         completed_at: new Date().toISOString()
       });
