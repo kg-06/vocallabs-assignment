@@ -1,0 +1,16 @@
+[subservices.postgres]
+version = "15.2.0.1"
+
+[subservices.hasura]
+version = "v2.33.0"
+
+[auth]
+version = "v0.32.0"
+redirect_urls = ["http://localhost:3000"]
+
+[auth.roles]
+allowed = ["user", "owner", "editor", "viewer"]
+default = "user"
+
+[functions]
+node_version = 18

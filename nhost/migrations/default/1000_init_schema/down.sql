@@ -1,0 +1,10 @@
+DROP VIEW IF EXISTS public.org_usage_stats;
+DROP TABLE IF EXISTS public.step_data_records;
+DROP TABLE IF EXISTS public.step_runs;
+DROP TABLE IF EXISTS public.workflow_runs;
+DROP TABLE IF EXISTS public.workflow_triggers;
+DROP TABLE IF EXISTS public.workflow_steps;
+DROP TABLE IF EXISTS public.workflows;
+DROP TABLE IF EXISTS public.org_members;
+DROP TABLE IF EXISTS public.users;
+DROP TABLE IF EXISTS public.organizations;
