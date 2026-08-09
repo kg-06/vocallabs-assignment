@@ -2,6 +2,8 @@
 
 Full-stack AI Agent Workflow Builder built with **Nhost**, **Hasura GraphQL Engine**, **PostgreSQL**, **GraphQL (Queries, Mutations, Subscriptions)**, and **Next.js**.
 
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fkg-06%2Fvocallabs-assignment)
+
 ---
 
 ## Features & Highlights
@@ -27,6 +29,14 @@ Full-stack AI Agent Workflow Builder built with **Nhost**, **Hasura GraphQL Engi
 
 ---
 
+## Deploying to Vercel (1-Click)
+
+1. Open [https://vercel.com/new](https://vercel.com/new) in your browser.
+2. Select repository **`kg-06/vocallabs-assignment`**.
+3. Click **Deploy**. Vercel will automatically build and publish the Next.js app with zero configuration required!
+
+---
+
 ## Local Quick Start
 
 ### 1. Prerequisites
@@ -35,7 +45,7 @@ Full-stack AI Agent Workflow Builder built with **Nhost**, **Hasura GraphQL Engi
 ### 2. Installation
 ```bash
 # Clone repository and install dependencies
-git clone <repo-url>
+git clone https://github.com/kg-06/vocallabs-assignment.git
 cd vocallabs-assignment
 npm install
 ```
@@ -68,7 +78,7 @@ The repository includes complete Nhost CLI and Hasura configuration metadata:
 
 ## Demonstrating the Final Task Scenario
 
-1. Open the app at `http://localhost:3000`.
+1. Open the app at `http://localhost:3000` (or your live Vercel URL).
 2. Use the **Organization & User Switcher** in the top header:
    - **Alice (Org A Owner)**: Build or edit the multi-step workflow (`LLM Call` -> `Conditional Branch` -> `Approval Gate` -> `HTTP Request` -> `DB Write`).
    - Click **Run Workflow** (Manual Trigger) or click **Fire Inbound Webhook HTTP POST** (Webhook Trigger).
